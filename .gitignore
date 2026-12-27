@@ -1,0 +1,28 @@
+# Build, packaging & runtime data
+build/
+dist/
+data/
+
+# Python artifacts & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Binaries, archives, databases & logs
+*.exe
+*.zip
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+
+# Local secrets & editor/OS metadata
+.env
+.env.*
+.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store

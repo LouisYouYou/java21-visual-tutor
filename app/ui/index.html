@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java21 Visual Tutor — Java SE 21 即時圖視化學習導師</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32">
+            <defs>
+              <linearGradient id="gBrand" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#6366f1" />
+              </linearGradient>
+            </defs>
+            <rect width="36" height="36" rx="10" fill="url(#gBrand)" />
+            <path d="M11 22c0 3 3.2 4.8 7 4.8s7-1.8 7-4.8v-6H11v6z" fill="#ffffff" opacity="0.95" />
+            <path d="M25 17h2.2a2.2 2.2 0 0 1 0 4.4H25" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+            <path d="M15 12c0-1.6 1.5-2.1 1.5-3.6M19.5 12c0-1.6 1.5-2.1 1.5-3.6" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Java21 Visual Tutor <span class="ver-pill">SE 21</span></div>
+          <div class="brand-sub">貼上程式碼立即白話詳解・流程圖・Stack/Heap 動畫・智慧記憶庫</div>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="主要功能切換">
+        <button id="nav-studio" class="nav-btn active" type="button">✨ 視覺化解析室</button>
+        <button id="nav-dashboard" class="nav-btn" type="button">
+          🧠 智慧學習儀表板
+          <span id="nav-due-badge" class="badge-count hidden">0</span>
+        </button>
+      </nav>
+
+      <div id="header-learner-pill" class="learner-pill" title="點擊檢視智慧學習儀表板">
+        <div class="learner-row">
+          <span id="hdr-level" class="hdr-level">Lv.1</span>
+          <span id="hdr-title" class="hdr-title">Java 21 萌芽學徒</span>
+          <span id="hdr-streak" class="hdr-streak">🔥 0天</span>
+        </div>
+        <div class="xp-bar-track">
+          <div id="hdr-xp-bar" class="xp-bar-fill" style="width: 0%"></div>
+        </div>
+        <div id="hdr-xp-text" class="hdr-xp-text">0 XP・總熟練度 0%</div>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast-box" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- VIEW 1: Visual Code Tutor Studio -->
+    <main id="view-studio" class="view-pane active">
+      <div class="studio-grid">
+        <!-- Left Pane: Java SE 21 Code Editor -->
+        <section class="panel editor-panel">
+          <div class="panel-head">
+            <div class="panel-title-group">
+              <h2>Java SE 21 程式碼輸入區</h2>
+              <span id="jdk-badge" class="status-chip chip-muted">偵測本機 JDK 中...</span>
+            </div>
+            <div class="editor-controls">
+              <select id="sample-select" class="select-input" aria-label="載入精選 Java SE 21 範例">
+                <option value="">載入精選 Java SE 21 範例...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="title-action-row">
+            <input id="snippet-title" class="text-input" type="text" placeholder="可自訂學習筆記標題（留空會自動偵測類別名稱）" />
+            <button id="btn-analyze" class="btn btn-primary" type="button" title="快捷鍵 Ctrl+Enter">⚡ 即時圖視化解析</button>
+            <button id="btn-run-jdk" class="btn btn-secondary" type="button" title="使用本機安裝的 JDK 實際編譯執行">▶ JDK 實測</button>
+            <button id="btn-clear" class="btn btn-ghost" type="button" title="清空編輯區">清空</button>
+          </div>
+
+          <!-- Active Tracked Line Banner -->
+          <div id="active-line-banner" class="active-line-banner hidden">
+            <span class="alb-tag">目前追蹤</span>
+            <strong id="active-line-num">第 1 行</strong>
+            <code id="active-line-code"></code>
+          </div>
+
+          <!-- Code Editor with Synchronized Line Numbers -->
+          <div class="editor-wrap">
+            <div id="code-gutter" class="code-gutter" aria-hidden="true">1</div>
+            <textarea
+              id="code-input"
+              class="code-textarea"
+              spellcheck="false"
+              placeholder="在此貼上任意 Java SE 21 程式碼（例如 record、sealed、switch 模式比對、迴圈、物件與集合）...&#10;按下「⚡ 即時圖視化解析」或 Ctrl+Enter 立即獲得新手白話詳解、互動流程圖與 Stack/Heap 記憶體動畫！"
+            ></textarea>
+          </div>
+
+          <!-- Optional Local JDK Real Run Result -->
+          <div id="jdk-output-box" class="jdk-output-box hidden">
+            <div class="jdk-output-head">
+              <span id="jdk-output-title">本機 JDK 執行結果</span>
+              <button id="btn-close-jdk" class="btn-mini" type="button">✕</button>
+            </div>
+            <pre id="jdk-output-pre" class="jdk-output-pre"></pre>
+          </div>
+
+          <!-- Saved Snippet Favorite & Note Footer -->
+          <div id="snippet-note-bar" class="snippet-note-bar">
+            <button id="btn-fav-current" class="btn btn-ghost btn-sm" type="button" disabled>☆ 收藏此程式</button>
+            <input id="current-note-input" class="text-input input-sm" type="text" placeholder="寫下你的學習心得或易錯筆記（解析後可儲存至 SQLite 知識庫）..." disabled />
+            <button id="btn-save-note" class="btn btn-secondary btn-sm" type="button" disabled>💾 存筆記</button>
+          </div>
+        </section>
+
+        <!-- Right Pane: 5 Visual Learning Tabs -->
+        <section class="panel visual-panel">
+          <!-- Analysis Overview Banner -->
+          <div id="analysis-banner" class="analysis-banner">
+            <div class="banner-top">
+              <span id="banner-diff" class="diff-pill">準備就緒</span>
+              <span id="banner-lines" class="meta-pill">0 行程式碼</span>
+              <div id="banner-concepts" class="concept-chips"></div>
+            </div>
+            <p id="banner-overview" class="banner-overview">
+              請在左側選擇一個精選 Java SE 21 範例，或貼上你正在學習的 Java 程式碼，點擊「即時圖視化解析」開始！
+            </p>
+          </div>
+
+          <!-- 5 Visualization Tabs -->
+          <div class="visual-tabs" role="tablist">
+            <button class="vtab active" data-tab="explain" type="button" role="tab">📖 段落與逐行深度詳解</button>
+            <button class="vtab" data-tab="flowchart" type="button" role="tab">🔀 執行流程圖</button>
+            <button class="vtab" data-tab="memory" type="button" role="tab">🧠 Stack/Heap 動畫</button>
+            <button class="vtab" data-tab="uml" type="button" role="tab">🏛️ UML 統一建模解析</button>
+            <button class="vtab" data-tab="quiz" type="button" role="tab">
+              🎯 隨堂測驗
+              <span id="quiz-tab-count" class="tab-pill">0</span>
+            </button>
+          </div>
+
+          <!-- Tab Content Area -->
+          <div class="visual-body">
+            <!-- TAB 1: Deep Segment + Line-by-Line Novice Explanations -->
+            <div id="tab-explain" class="vtab-pane active">
+              <div id="highlights-container" class="callout-stack"></div>
+              <div id="pitfalls-container" class="callout-stack"></div>
+
+              <div class="explain-group-title">🧩 分段深度架構解析（每段程式碼的運作邏輯與設計重點）</div>
+              <div id="sections-container" class="sections-list"></div>
+
+              <div class="explain-group-title">🔍 逐行超白話詳解（語法積木拆解・JVM 底層機制・生活比喻）</div>
+              <div id="lines-container" class="lines-list"></div>
+            </div>
+
+            <!-- TAB 2: Interactive SVG Flowchart -->
+            <div id="tab-flowchart" class="vtab-pane">
+              <div class="viz-tip">💡 點擊流程圖中的任一節點，可立即對照左側程式碼行號並顯示新手說明。</div>
+              <div id="flowchart-node-detail" class="node-detail-bar hidden"></div>
+              <div id="flowchart-svg-wrap" class="svg-stage"></div>
+            </div>
+
+            <!-- TAB 3: Interactive Stack/Heap Step-by-Step Memory Visualizer -->
+            <div id="tab-memory" class="vtab-pane">
+              <div class="mem-controls">
+                <button id="btn-mem-first" class="btn btn-ghost btn-sm" type="button" title="回到第 1 步">⏮</button>
+                <button id="btn-mem-prev" class="btn btn-secondary btn-sm" type="button">◀ 上一步</button>
+                <button id="btn-mem-play" class="btn btn-primary btn-sm" type="button">▶ 自動播放</button>
+                <button id="btn-mem-next" class="btn btn-secondary btn-sm" type="button">下一步 ▶</button>
+                <input id="mem-slider" class="mem-slider" type="range" min="0" max="0" value="0" />
+                <span id="mem-step-label" class="mem-step-label">第 0 / 0 步</span>
+              </div>
+
+              <div id="mem-action-banner" class="mem-action-banner">
+                尚未產生步進追蹤，請先解析一段 Java 程式碼。
+              </div>
+
+              <div class="jvm-grid">
+                <div class="jvm-zone stack-zone">
+                  <div class="zone-header">
+                    <span>📚 Stack 堆疊區</span>
+                    <small>存放區域變數與 Heap 門牌參考</small>
+                  </div>
+                  <div id="mem-stack-body" class="zone-body"></div>
+                </div>
+
+                <div class="jvm-zone heap-zone">
+                  <div class="zone-header">
+                    <span>📦 Heap 堆積區</span>
+                    <small>存放 new 物件、Record 與集合實體</small>
+                  </div>
+                  <div id="mem-heap-body" class="zone-body"></div>
+                </div>
+              </div>
+
+              <div class="console-zone">
+                <div class="zone-header">
+                  <span>💻 模擬主控台輸出 (System.out)</span>
+                  <small>隨步進即時更新</small>
+                </div>
+                <pre id="mem-console-body" class="console-body">（尚無輸出）</pre>
+              </div>
+            </div>
+
+            <!-- TAB 4: Full UML 2.5 Modeling Suite (Class / Use Case / Sequence / Activity) -->
+            <div id="tab-uml" class="vtab-pane">
+              <div class="uml-toolbar">
+                <div class="uml-subtabs" role="tablist" aria-label="UML 2.5 四大圖表切換">
+                  <button class="uml-subtab active" data-uml="class" type="button">📦 類別圖 (Class)</button>
+                  <button class="uml-subtab" data-uml="usecase" type="button">👤 使用案例圖 (Use Case)</button>
+                  <button class="uml-subtab" data-uml="sequence" type="button">⏱️ 循序圖 (Sequence)</button>
+                  <button class="uml-subtab" data-uml="activity" type="button">🔀 活動圖 (Activity)</button>
+                </div>
+                <div class="uml-tools-right">
+                  <button id="btn-uml-zoom-out" class="btn btn-ghost btn-sm" type="button" title="縮小 UML 圖">－</button>
+                  <span id="uml-zoom-label" class="uml-zoom-label">100%</span>
+                  <button id="btn-uml-zoom-in" class="btn btn-ghost btn-sm" type="button" title="放大 UML 圖">＋</button>
+                  <button id="btn-uml-export-svg" class="btn btn-secondary btn-sm" type="button" title="匯出目前 UML 圖為向量 SVG 檔案">⬇ 匯出 SVG</button>
+                </div>
+              </div>
+
+              <div id="uml-legend-bar" class="uml-legend-bar"></div>
+              <div id="uml-detail-bar" class="node-detail-bar hidden"></div>
+              <div id="uml-svg-wrap" class="svg-stage uml-stage"></div>
+              <div id="uml-analysis-report" class="uml-report"></div>
+            </div>
+
+            <!-- TAB 5: Code-Tailored & SQLite Topic-Locked Comprehension Quiz -->
+            <div id="tab-quiz" class="vtab-pane">
+              <div id="quiz-focus-banner" class="quiz-focus-banner hidden"></div>
+              <div class="viz-tip">💡 考題皆取自本機 SQLite 智慧題庫並 100% 鎖定對應核心觀念！作答後將自動更新 SM-2 記憶曲線複習間隔、觀念熟練度與經驗值。</div>
+              <div id="quiz-container" class="quiz-list"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 2: Intelligent Learning Dashboard & Snippet Knowledge Base -->
+    <main id="view-dashboard" class="view-pane">
+      <div class="dashboard-wrap">
+        <!-- Top KPI Row -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">學習等級與經驗值</div>
+            <div id="kpi-level" class="kpi-value">Lv.1</div>
+            <div id="kpi-level-sub" class="kpi-sub">Java 21 萌芽學徒・0 XP</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">總體觀念熟練度</div>
+            <div id="kpi-overall-mastery" class="kpi-value">0%</div>
+            <div id="kpi-java21-mastery" class="kpi-sub">Java 21 新特性熟練度：0%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">隨堂測驗精準度</div>
+            <div id="kpi-accuracy" class="kpi-value">0%</div>
+            <div id="kpi-quizzes-sub" class="kpi-sub">累積作答 0 題・解析 0 次</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">SM-2 記憶排程</div>
+            <div id="kpi-due-count" class="kpi-value">0 項</div>
+            <div id="kpi-streak-sub" class="kpi-sub">連續學習 0 天・已精熟 0 / 18 觀念</div>
+          </div>
+        </section>
+
+        <!-- Smart Recommendations -->
+        <section class="panel dash-section">
+          <div class="panel-head">
+            <div class="panel-title-group">
+              <h2>🎯 AI 智慧學習推薦與弱點補強</h2>
+              <span class="status-chip chip-info">依據 SQLite 學習軌跡與 SM-2 間隔重複演算法動態計算</span>
+            </div>
+            <a id="btn-export-report" class="btn btn-secondary btn-sm" href="/api/export/report.md" download="Java21_Learning_Report.md">📥 匯出 Markdown 學習報告</a>
+          </div>
+          <div id="dash-recommendations" class="rec-grid"></div>
+        </section>
+
+        <!-- 18 Core Java SE 21 Concepts Mastery Matrix -->
+        <section class="panel dash-section">
+          <div class="panel-head">
+            <div class="panel-title-group">
+              <h2>📊 Java SE 21 核心觀念熟練度矩陣（18 大技能點）</h2>
+            </div>
+            <div class="filter-pills">
+              <button class="filter-btn active" data-cfilter="all" type="button">全部 (18)</button>
+              <button class="filter-btn" data-cfilter="java21" type="button">Java 21 新特性</button>
+              <button class="filter-btn" data-cfilter="weak" type="button">待複習 / 補強</button>
+              <button class="filter-btn" data-cfilter="mastered" type="button">已精熟</button>
+            </div>
+          </div>
+          <div id="dash-concepts-grid" class="concepts-grid"></div>
+        </section>
+
+        <!-- Saved Snippets Library -->
+        <section class="panel dash-section">
+          <div class="panel-head">
+            <div class="panel-title-group">
+              <h2>📚 個人 Java 21 程式碼知識庫</h2>
+              <span id="snippets-count-chip" class="status-chip chip-muted">0 筆紀錄</span>
+            </div>
+            <div class="snippet-filters">
+              <input id="snippet-search" class="text-input input-sm" type="text" placeholder="搜尋標題、程式碼或筆記..." />
+              <label class="checkbox-label">
+                <input id="snippet-fav-only" type="checkbox" />
+                <span>僅看收藏 ★</span>
+              </label>
+            </div>
+          </div>
+          <div id="dash-snippets-list" class="snippets-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

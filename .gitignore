@@ -1,0 +1,36 @@
+# Build & packaging outputs
+build/
+dist/
+obj/
+bin/
+
+# IDE & user-specific files
+.vs/
+*.user
+*.suo
+*.cache
+
+# Private signing certificates & secrets (NEVER commit)
+packaging/certs/
+*.pfx
+*.p12
+*.snk
+*.cer
+*.key
+.env
+.env.*
+
+# Generated packages, installers & local databases
+*.exe
+*.msix
+*.zip
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store

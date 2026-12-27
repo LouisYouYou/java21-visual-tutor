@@ -32,6 +32,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Package_MSIX.ps1 -RebuildA
 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe Java21VisualTutorWpf.sln /p:Configuration=Release /p:Platform=x64
 ```
 
+## 介面預覽
+
+| 視覺化逐行詳解與 Java 21 解析 | Stack / Heap 記憶體步進動畫 |
+| :---: | :---: |
+| ![Java 21 深度詳解](docs/screenshots/01_studio_explain_java21.png) | ![記憶體步進動畫](docs/screenshots/03_memory_stack_heap.png) |
+
+| UML 2.5 統一建模語言解析 | SM-2 智慧學習儀表板 |
+| :---: | :---: |
+| ![UML 2.5 類別圖](docs/screenshots/04_uml_class_meeting_quote.png) | ![SM-2 智慧儀表板](docs/screenshots/09_dashboard_sm2.png) |
+
 ## 詳細安裝與使用教學
 
 完整步驟（含 `.msix` 一鍵安裝、憑證信任防 `0x800B010A` 說明、Portable 綠色免安裝版用法、快捷鍵清單與 FAQ）請參閱：
